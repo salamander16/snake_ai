@@ -1,0 +1,12 @@
+# @author: sander
+# @author: vibe
+# @date: 2026-12-04
+"""Snake-playing bots/controllers. All bots subclass `bots.base.Bot`.
+
+Import concrete bots from their modules, e.g.:
+    from bots.hardcoded import HardcodedBot
+"""
+
+from .base import Bot
+
+__all__ = ["Bot"]

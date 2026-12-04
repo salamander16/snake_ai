@@ -1,0 +1,210 @@
+# @author: sander
+# @author: vibe
+# @date: 2026-12-04
+"""Snake game environment with configurable variations.
+
+Baseline (per README): 15x15 grid, 1 apple, snake grows by 1 per apple,
+dies on wall or self-collision, 1 step per cycle.
+
+Actions: 0 = up, 1 = right, 2 = down, 3 = left.
+A reverse action (e.g. left while moving right) is ignored: the snake keeps
+its current direction. With speed > 1 the chosen direction is applied for
+`speed` consecutive game ticks inside one env step.
+"""
+
+from __future__ import annotations
+
+import random
+from typing import Any
+
+import numpy as np
+
+from .config import SnakeConfig
+
+UP, RIGHT, DOWN, LEFT = 0, 1, 2, 3
+ACTIONS = (UP, RIGHT, DOWN, LEFT)
+DELTAS = {UP: (0, -1), RIGHT: (1, 0), DOWN: (0, 1), LEFT: (-1, 0)}
+OPPOSITE = {UP: DOWN, DOWN: UP, LEFT: RIGHT, RIGHT: LEFT}
+
+
+class SnakeEnv:
+    """A single Snake game instance. Not thread-safe; make one per episode."""
+
+    def __init__(self, config: SnakeConfig | None = None) -> None:
+        self.config = config or SnakeConfig()
+        self._rng = random.Random(self.config.seed)
+        self._build_mask()
+        self.reset()
+
+    # ------------------------------------------------------------------ setup
+
+    def _build_mask(self) -> None:
+        """valid[y, x] = True if the cell is playable (inside shape, no wall)."""
+        w, h = self.config.board_width, self.config.board_height
+        xs = np.arange(w)[None, :]
+        ys = np.arange(h)[:, None]
+        if self.config.board_shape == "circle":
+            cx, cy = (w - 1) / 2, (h - 1) / 2
+            r = min(w, h) / 2
+            valid = (xs - cx) ** 2 + (ys - cy) ** 2 <= r**2
+        else:  # square / rectangle
+            valid = np.ones((h, w), dtype=bool)
+        for (ox, oy) in self.config.obstacles:
+            if 0 <= ox < w and 0 <= oy < h:
+                valid[oy, ox] = False
+        self.valid = valid
+
+    def reset(self) -> dict[str, Any]:
+        """Start a new episode. Returns the initial observation."""
+        cfg = self.config
+        # Start in the middle, length 3, moving right.
+        cx, cy = cfg.board_width // 2, cfg.board_height // 2
+        self.snake: list[tuple[int, int]] = [(cx, cy), (cx - 1, cy), (cx - 2, cy)]
+        self.direction: int = RIGHT
+        self.score: float = 0.0
+        self.apples_eaten: int = 0
+        self.steps: int = 0
+        self.done: bool = False
+        self.death_cause: str | None = None
+        self.apples: list[tuple[int, int]] = []
+        for _ in range(cfg.num_apples):
+            self._spawn_apple()
+        return self.observe()
+
+    def _spawn_apple(self) -> None:
+        free = [
+            (x, y)
+            for y in range(self.config.board_height)
+            for x in range(self.config.board_width)
+            if self.valid[y, x]
+            and (x, y) not in self.snake
+            and (x, y) not in self.apples
+        ]
+        if not free:  # board full: instant win condition
+            self.done = True
+            self.death_cause = "board_full"
+            return
+        self.apples.append(self._rng.choice(free))
+
+    # ------------------------------------------------------------------- core
+
+    def step(self, action: int) -> tuple[dict[str, Any], float, bool, dict[str, Any]]:
+        """Advance `speed` game ticks in the chosen direction.
+
+        Returns (observation, reward, done, info).
+        """
+        if self.done:
+            return self.observe(), 0.0, True, {"already_done": True}
+        if action not in ACTIONS:
+            raise ValueError(f"invalid action {action!r}; expected one of {ACTIONS}")
+        if action != OPPOSITE[self.direction]:
+            self.direction = action
+
+        reward = 0.0
+        info: dict[str, Any] = {"ticks": 0, "ate": 0}
+        for _ in range(self.config.speed):
+            if self.done:
+                break
+            reward += self._tick()
+            info["ticks"] += 1
+
+        self.steps += 1
+        reward += self.config.step_penalty
+        if self.steps >= self.config.max_steps and not self.done:
+            self.done = True
+            self.death_cause = "max_steps"
+            info["truncated"] = True
+        return self.observe(), reward, self.done, info
+
+    def _tick(self) -> float:
+        """One game tick. Returns the reward for this tick."""
+        dx, dy = DELTAS[self.direction]
+        hx, hy = self.snake[0]
+        nx, ny = hx + dx, hy + dy
+
+        hit_wall = not (0 <= nx < self.config.board_width and 0 <= ny < self.config.board_height)
+        hit_terrain = not hit_wall and not self.valid[ny, nx]
+        # The tail cell frees up this tick unless we grow, so moving into the
+        # current tail cell is legal (checked against body minus tail).
+        body = self.snake[:-1] if (nx, ny) not in self.apples else self.snake
+        hit_self = not hit_wall and not hit_terrain and (nx, ny) in body
+
+        if hit_wall or hit_terrain or hit_self:
+            self.done = True
+            self.death_cause = "wall" if hit_wall or hit_terrain else "self"
+            return self.config.death_penalty
+
+        self.snake.insert(0, (nx, ny))
+        if (nx, ny) in self.apples:
+            self.apples.remove((nx, ny))
+            self.score += self.config.apple_value
+            self.apples_eaten += 1
+            # grow by apple_growth segments: keep the tail, plus extra copies
+            for _ in range(self.config.apple_growth - 1):
+                self.snake.append(self.snake[-1])
+            self._spawn_apple()
+            return self.config.apple_value
+        self.snake.pop()
+        return 0.0
+
+    # ------------------------------------------------------------ observation
+
+    def observe(self) -> dict[str, Any]:
+        """Full state as a dict (for bots that want structured data)."""
+        return {
+            "snake": list(self.snake),
+            "direction": self.direction,
+            "apples": list(self.apples),
+            "score": self.score,
+            "steps": self.steps,
+            "done": self.done,
+        }
+
+    def grid_observation(self) -> np.ndarray:
+        """(3, H, W) float array: channel 0 = body, 1 = head, 2 = apples.
+
+        Ready to feed a CNN/DQN. Wall/masked cells are all-zero channels.
+        """
+        h, w = self.config.board_height, self.config.board_width
+        grid = np.zeros((3, h, w), dtype=np.float32)
+        for (x, y) in self.snake:
+            grid[0, y, x] = 1.0
+        hx, hy = self.snake[0]
+        grid[1, hy, hx] = 1.0
+        for (x, y) in self.apples:
+            grid[2, y, x] = 1.0
+        grid *= self.valid[None, :, :]
+        return grid
+
+    # -------------------------------------------------------------- rendering
+
+    SYMBOLS = {"head": "@", "body": "o", "apple": "*", "wall": "#", "empty": "."}
+
+    def render(self) -> str:
+        """ASCII frame of the current board (also usable headless/logged)."""
+        cfg = self.config
+        s = self.SYMBOLS
+        rows = []
+        for y in range(cfg.board_height):
+            row = []
+            for x in range(cfg.board_width):
+                if not self.valid[y, x]:
+                    row.append(s["wall"])
+                elif (x, y) == self.snake[0]:
+                    row.append(s["head"])
+                elif (x, y) in self.snake:
+                    row.append(s["body"])
+                elif (x, y) in self.apples:
+                    row.append(s["apple"])
+                else:
+                    row.append(s["empty"])
+            rows.append("".join(row))
+        header = (
+            f"score={self.score:g} apples_eaten={self.apples_eaten} "
+            f"len={len(self.snake)} step={self.steps} speed={cfg.speed} "
+            f"shape={cfg.board_shape}"
+        )
+        lines = [header, *rows]
+        if self.done:
+            lines.append(f"done={self.done} cause={self.death_cause}")
+        return "\n".join(lines)
