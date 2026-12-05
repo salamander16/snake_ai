@@ -18,7 +18,7 @@ Every file you create or edit gets a header at the very top (above docstrings an
 
 - `@author: <name>` and `@date: YYYY-MM-DD`
 - Append your `@author` line after the existing ones; never remove, reorder, or rename prior authors.
-- Keep a single `@date` line, updated to the most recent edit date.
+- Keep a single `@date` line with the create date of the file.
 
 Example: `# @author: sander schepers (with Mistral Large 4), Joe bart (with another model)`
 

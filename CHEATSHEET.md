@@ -19,9 +19,9 @@ pip install -r requirements.txt                # installs numpy (the only depend
 ## 2. Tests
 
 ```bash
-python -m tests.test_env                       # 13 tests: env mechanics (death, growth, speed, shapes, ...)
+python -m tests.test_env                       # 26 tests: env mechanics + BoardShape (death, growth, speed, shapes, matrix, ...)
 python -m tests.test_bots                      # 5 tests: Bot framework (subclass, callable, play_episode, reset hook)
-python -m unittest discover -s tests -t .     # all 18 tests in one go
+python -m unittest discover -s tests -t .     # all 31 tests in one go
 ```
 
 ### Coverage (dev tool, not in requirements.txt)
@@ -71,7 +71,7 @@ python -m bots.hardcoded --episodes 10 --seed 7        # headless batch run
 | `--shape` | `square` | `square`, `rectangle`, or `circle` |
 | `--apples` | 1 | simultaneous apples on the field |
 | `--speed` | 1 | game ticks per environment step |
-| `--max-steps` | 1000 | episode truncation cap |
+| `--max-steps` | 10000 | episode truncation cap (only immortal snakes hit it; filling the board still wins earlier) |
 
 ## 5. Use the env / write your own bot (Python API)
 
@@ -96,6 +96,27 @@ obs = env.reset()
 obs, reward, done, info = env.step(1)   # one env step (advances `speed` ticks)
 frame_str = env.render()                # ASCII frame as a string
 grid = env.grid_observation()           # (3, H, W) numpy array: body / head / apples (for RL)
+```
+
+### Board shapes (`env.board_shape.BoardShape`)
+
+Premade shapes need only the dimensions; a custom matrix (1 = playable,
+0 = wall) defines the shape and the board size:
+
+```python
+from env import BoardShape, SnakeConfig, SnakeEnv
+
+BoardShape.square(15)                   # 15x15, all playable
+BoardShape.rectangle(20, 10)            # 20 wide x 10 high
+BoardShape.circle(15)                   # corners are walls
+BoardShape.from_matrix([[1,1,1],        # custom shape from a matrix
+                        [1,0,1],
+                        [1,1,1]])
+
+# use a custom matrix in the env (width/height come from the matrix):
+env = SnakeEnv(SnakeConfig(board_shape_matrix=[[1,1,1],[1,0,1],[1,1,1]], seed=0))
+# premade shapes via config string, as before:
+env = SnakeEnv(SnakeConfig(board_shape="circle", board_width=15, seed=0))
 ```
 
 ## 6. Git workflow

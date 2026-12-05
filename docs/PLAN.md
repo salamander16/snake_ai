@@ -23,7 +23,7 @@ Compare the bots along two axes: *performance* (score, survival length) and *rob
 
 1. **Diversity:** How differently do the methods behave on the same environment? Do they converge on one strategy, or does each find its own?
 2. **Multiple apples:** How does each bot handle several apples on the field at once?
-3. **Apple values:** How do the bots respond to apples worth different amounts of points or growth?
+3. **Apple growth:** How do the bots respond to apples that grow the snake (and score) by different amounts?
 4. **Terrain changes:** How do they cope with obstacles, walls, or other changes to the field?
 5. **Board shape:** What if the field is no longer a 15×15 square, but a rectangle, circle, or another shape?
 
@@ -31,7 +31,7 @@ Compare the bots along two axes: *performance* (score, survival length) and *rob
 Based on the results: **how can models be made more robust** against changes in the environment they were not explicitly trained for? (Think: randomized training environments, curriculum learning, generalization measures.)
 
 ## Deliverables
-- A Snake environment with configurable: speed, number of apples, apple values, terrain, and board shape
+- A Snake environment with configurable: speed, number of apples, apple growth, terrain, and board shape
 - At least two implemented bots (hardcoded + RL), evaluated on the baseline
 - A comparison of the bots across all research questions, with metrics
 - A conclusion on robustness and recommendations for training environment-agnostic models

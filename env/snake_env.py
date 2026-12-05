@@ -1,4 +1,4 @@
-# @author: sander schepers (with Mistral Large 4)
+# @author: Sander Schepers (with Vibe)
 # @date: 2026-12-05
 """Snake game environment with configurable variations.
 
@@ -18,6 +18,7 @@ from typing import Any
 
 import numpy as np
 
+from .board_shape import BoardShape
 from .config import SnakeConfig
 
 UP, RIGHT, DOWN, LEFT = 0, 1, 2, 3
@@ -39,17 +40,16 @@ class SnakeEnv:
 
     def _build_mask(self) -> None:
         """valid[y, x] = True if the cell is playable (inside shape, no wall)."""
-        w, h = self.config.board_width, self.config.board_height
-        xs = np.arange(w)[None, :]
-        ys = np.arange(h)[:, None]
-        if self.config.board_shape == "circle":
-            cx, cy = (w - 1) / 2, (h - 1) / 2
-            r = min(w, h) / 2
-            valid = (xs - cx) ** 2 + (ys - cy) ** 2 <= r**2
-        else:  # square / rectangle
-            valid = np.ones((h, w), dtype=bool)
-        for (ox, oy) in self.config.obstacles:
-            if 0 <= ox < w and 0 <= oy < h:
+        cfg = self.config
+        if cfg.board_shape_matrix is not None:
+            shape = BoardShape.from_matrix(cfg.board_shape_matrix)
+        elif cfg.board_shape == "circle":
+            shape = BoardShape.circle(cfg.board_width, cfg.board_height)
+        else:  # square / rectangle (config forces height == width for square)
+            shape = BoardShape.rectangle(cfg.board_width, cfg.board_height)
+        valid = shape.mask.copy()
+        for (ox, oy) in cfg.obstacles:
+            if 0 <= ox < cfg.board_width and 0 <= oy < cfg.board_height:
                 valid[oy, ox] = False
         self.valid = valid
 
@@ -136,13 +136,14 @@ class SnakeEnv:
         self.snake.insert(0, (nx, ny))
         if (nx, ny) in self.apples:
             self.apples.remove((nx, ny))
-            self.score += self.config.apple_value
+            growth = self.config.apple_growth
+            self.score += growth  # score per apple = apple_growth
             self.apples_eaten += 1
-            # grow by apple_growth segments: keep the tail, plus extra copies
-            for _ in range(self.config.apple_growth - 1):
+            # grow by `growth` segments: keep the tail, plus extra copies
+            for _ in range(growth - 1):
                 self.snake.append(self.snake[-1])
             self._spawn_apple()
-            return self.config.apple_value
+            return float(growth)
         self.snake.pop()
         return 0.0
 
@@ -201,7 +202,7 @@ class SnakeEnv:
         header = (
             f"score={self.score:g} apples_eaten={self.apples_eaten} "
             f"len={len(self.snake)} step={self.steps} speed={cfg.speed} "
-            f"shape={cfg.board_shape}"
+            f"shape={cfg.shape_label}"
         )
         lines = [header, *rows]
         if self.done:

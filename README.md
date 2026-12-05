@@ -27,7 +27,7 @@ The baseline game is deliberately simple, and every variation used in the experi
 Configurable options for experiments:
 
 - Number of simultaneous apples
-- Apple values (points / growth per apple)
+- Apple growth per apple (segments grown; also the points scored per apple)
 - Terrain (walls, obstacles)
 - Board shape (square, rectangle, circle, ...)
 
@@ -41,7 +41,7 @@ Configurable options for experiments:
 
 1. **Diversity** — do the different methods converge on one strategy, or does each find its own?
 2. **Multiple apples** — how does each bot handle several apples at once?
-3. **Apple values** — how do bots respond to apples worth different amounts?
+3. **Apple growth** — how do bots respond to apples that grow (and score) more?
 4. **Terrain changes** — how do bots cope with obstacles and altered fields?
 5. **Board shape** — what if the field is a rectangle, circle, or another shape?
 6. **Robustness** — how can models be made more resilient to environments they were not trained for (randomized training, curriculum learning, generalization measures)?

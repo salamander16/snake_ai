@@ -1,4 +1,4 @@
-# @author: sander schepers (with Mistral Large 4)
+# @author: sander schepers (with Mistral Large 4), Sander Schepers (with Vibe)
 # @date: 2026-12-05
 """Hardcoded benchmark bot: BFS pathfinding to the apple + safety checks.
 
@@ -160,7 +160,7 @@ def main() -> None:
     p.add_argument("--shape", choices=["square", "rectangle", "circle"], default="square")
     p.add_argument("--apples", type=int, default=1, help="simultaneous apples")
     p.add_argument("--speed", type=int, default=1, help="game ticks per step")
-    p.add_argument("--max-steps", type=int, default=1000)
+    p.add_argument("--max-steps", type=int, default=10_000, help="episode truncation cap (immortal snakes only)")
     args = p.parse_args()
 
     env = build_env(args)
