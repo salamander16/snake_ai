@@ -1,6 +1,6 @@
 <!-- @author: sander -->
 <!-- @author: vibe -->
-<!-- @date: 2026-12-04 -->
+<!-- @date: 2026-12-05 -->
 
 # AGENTS.md — conventions for AI assistants in this repo
 
@@ -23,8 +23,9 @@ Rules:
 3. Example — a file originally written by `sander`, later edited by the AI `vibe`:
 
    ```python
-   # @author: sander, vibe
-   # @date: 2026-12-04
+   # @author: sander
+   # @author: vibe
+   # @date: 2026-12-05
    ```
 
 ## Bots use object-oriented design
@@ -40,3 +41,6 @@ Adding a new bot = adding a new `Bot` subclass, not a loose function.
 - Keep runs reproducible: fixed seeds by default.
 - `results/` and `models/` are generated and gitignored — never commit them.
 - Run the tests after changing the environment or bots: `python -m tests.test_env` / `python -m tests.test_bots`.
+- **Keep the cheat sheet complete:** whenever you add a new runnable command —
+  a CLI flag, a script, a `python -m ...` entry point — also add it to
+  `CHEATSHEET.md` (what it does, an example invocation, and the flag's default).
