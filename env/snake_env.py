@@ -1,6 +1,5 @@
-# @author: sander
-# @author: vibe
-# @date: 2026-12-04
+# @author: sander schepers (with Mistral Large 4)
+# @date: 2026-12-05
 """Snake game environment with configurable variations.
 
 Baseline (per README): 15x15 grid, 1 apple, snake grows by 1 per apple,

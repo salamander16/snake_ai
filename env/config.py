@@ -1,6 +1,5 @@
-# @author: sander
-# @author: vibe
-# @date: 2026-12-04
+# @author: sander schepers (with Mistral Large 4), Sander Schepers (with Vibe)
+# @date: 2026-12-05
 """Configuration for the Snake environment.
 
 Every experiment variation from the README is a config option, not a code
@@ -31,7 +30,8 @@ class SnakeConfig:
             when negative).
         obstacles: fixed wall cells (terrain). Cells outside the board shape
             are always walls.
-        seed: random seed for apple placement (None = nondeterministic).
+        seed: random seed for apple placement. Fixed by default (0) so runs
+            are reproducible; pass None for nondeterministic placement.
     """
 
     board_width: int = 15
@@ -45,7 +45,7 @@ class SnakeConfig:
     death_penalty: float = -1.0
     step_penalty: float = 0.0
     obstacles: list[tuple[int, int]] = field(default_factory=list)
-    seed: int | None = None
+    seed: int | None = 0  # fixed by default: reproducible runs (None = nondeterministic)
 
     def __post_init__(self) -> None:
         if self.board_shape == "square":

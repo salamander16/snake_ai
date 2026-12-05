@@ -1,6 +1,5 @@
-# @author: sander
-# @author: vibe
-# @date: 2026-12-04
+# @author: sander schepers (with Mistral Large 4), Sander Schepers (with Vibe)
+# @date: 2026-12-05
 """Sanity tests for the Snake environment. Run: python -m tests.test_env"""
 
 import unittest
@@ -99,6 +98,12 @@ class TestSnakeEnv(unittest.TestCase):
         self.assertIn("@", frame)
         self.assertIn("*", frame)
         self.assertEqual(len(frame.splitlines()), 15 + 1)  # header + 15 rows (no footer while alive)
+
+    def test_default_seed_makes_runs_reproducible(self):
+        a = SnakeEnv(SnakeConfig())
+        b = SnakeEnv(SnakeConfig())
+        self.assertEqual(a.config.seed, 0)
+        self.assertEqual(a.observe(), b.observe())
 
 
 if __name__ == "__main__":

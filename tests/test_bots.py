@@ -1,6 +1,5 @@
-# @author: sander
-# @author: vibe
-# @date: 2026-12-04
+# @author: sander schepers (with Mistral Large 4)
+# @date: 2026-12-05
 """Tests for the bot framework (OO design). Run: python -m tests.test_bots"""
 
 import unittest

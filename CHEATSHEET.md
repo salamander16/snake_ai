@@ -1,6 +1,5 @@
-<!-- @author: sander -->
-<!-- @author: vibe -->
-<!-- @date: 2026-12-04 -->
+<!-- @author: sander schepers (with Mistral Large 4), Sander Schepers (with Vibe) -->
+<!-- @date: 2026-12-05 -->
 
 # Snake AI — Cheat Sheet
 
@@ -11,7 +10,7 @@ All commands run from the **repo root** (`snake-ai/`), on branch
 ## 1. Setup (once)
 
 ```bash
-git checkout feature/env-and-hardcoded-bot   # switch to the work branch
+git checkout main                              # switch to the work branch
 python3 -m venv .venv                          # create virtualenv
 source .venv/bin/activate                      # activate it (Windows: .venv\Scripts\activate)
 pip install -r requirements.txt                # installs numpy (the only dependency)
@@ -22,7 +21,20 @@ pip install -r requirements.txt                # installs numpy (the only depend
 ```bash
 python -m tests.test_env                       # 13 tests: env mechanics (death, growth, speed, shapes, ...)
 python -m tests.test_bots                      # 5 tests: Bot framework (subclass, callable, play_episode, reset hook)
+python -m unittest discover -s tests -t .     # all 18 tests in one go
 ```
+
+### Coverage (dev tool, not in requirements.txt)
+
+```bash
+pip install coverage                                              # once, dev-only
+python -m coverage run --source=env,bots,tests -m unittest discover -s tests -t .
+python -m coverage run --append --source=bots -m bots.hardcoded --episodes 3 --seed 0  # also cover the CLI
+python -m coverage report -m          # terminal table, Missing column (default: no extra flags needed)
+python -m coverage html               # browsable report -> htmlcov/index.html
+```
+
+`--source` defaults to measuring everything imported; passing it limits the report to project code. `.coverage` and `htmlcov/` are gitignored.
 
 ## 3. Run the hardcoded bot
 

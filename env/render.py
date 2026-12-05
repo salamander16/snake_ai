@@ -1,6 +1,5 @@
-# @author: sander
-# @author: vibe
-# @date: 2026-12-04
+# @author: sander schepers (with Mistral Large 4)
+# @date: 2026-12-05
 """Optional live visualization for the Snake environment.
 
 `play_episode(env, policy, visual=True, delay=0.05)` prints each frame to the
