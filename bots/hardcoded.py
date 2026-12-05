@@ -1,4 +1,4 @@
-# @author: sander schepers (with Mistral Large 4), Sander Schepers (with Vibe)
+# @author: Sander Schepers (with Vibe)
 # @date: 2026-12-05
 """Hardcoded benchmark bot: BFS pathfinding to the apple + safety checks.
 

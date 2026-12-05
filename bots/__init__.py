@@ -1,4 +1,4 @@
-# @author: sander schepers (with Mistral Large 4)
+# @author: Sander Schepers (with Vibe)
 # @date: 2026-12-05
 """Snake-playing bots/controllers. All bots subclass `bots.base.Bot`.
 

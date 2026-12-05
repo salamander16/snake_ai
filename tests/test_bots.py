@@ -1,4 +1,4 @@
-# @author: sander schepers (with Mistral Large 4)
+# @author: Sander Schepers (with Vibe)
 # @date: 2026-12-05
 """Tests for the bot framework (OO design). Run: python -m tests.test_bots"""
 
