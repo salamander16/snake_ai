@@ -1,3 +1,6 @@
+<!-- @author: Sander Schepers (with Vibe) -->
+<!-- @date: 2026-12-05 -->
+
 # Snake AI 🐍🤖
 
 Comparing how different AI methods learn to play Snake, and how well each one survives when the rules of the game change.
@@ -6,7 +9,7 @@ Comparing how different AI methods learn to play Snake, and how well each one su
 
 This project builds several Snake-playing bots and compares them on two axes:
 
-- **Performance** — how well does the bot play the baseline game?
+- **Performance** — how well does the bot play the baseline game? (how many appels before it dies, in what time)
 - **Robustness** — how does the bot behave when the environment changes (speed, apples, terrain, board shape)?
 
 The baseline game is deliberately simple, and every variation used in the experiments is a configuration option, not a code change.
@@ -23,9 +26,8 @@ The baseline game is deliberately simple, and every variation used in the experi
 
 Configurable options for experiments:
 
-- Speed (steps per cycle)
 - Number of simultaneous apples
-- Apple values (points / growth per apple)
+- Apple growth per apple (segments grown; also the points scored per apple)
 - Terrain (walls, obstacles)
 - Board shape (square, rectangle, circle, ...)
 
@@ -38,12 +40,11 @@ Configurable options for experiments:
 ## Research questions
 
 1. **Diversity** — do the different methods converge on one strategy, or does each find its own?
-2. **Speed changes** — what happens when the snake moves faster or slower?
-3. **Multiple apples** — how does each bot handle several apples at once?
-4. **Apple values** — how do bots respond to apples worth different amounts?
-5. **Terrain changes** — how do bots cope with obstacles and altered fields?
-6. **Board shape** — what if the field is a rectangle, circle, or another shape?
-7. **Robustness** — how can models be made more resilient to environments they were not trained for (randomized training, curriculum learning, generalization measures)?
+2. **Multiple apples** — how does each bot handle several apples at once?
+3. **Apple growth** — how do bots respond to apples that grow (and score) more?
+4. **Terrain changes** — how do bots cope with obstacles and altered fields?
+5. **Board shape** — what if the field is a rectangle, circle, or another shape?
+6. **Robustness** — how can models be made more resilient to environments they were not trained for (randomized training, curriculum learning, generalization measures)?
 
 ## Project structure
 
