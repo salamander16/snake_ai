@@ -1,3 +1,6 @@
+# @author: sander schepers (with Mistral Large 4), Sander Schepers (with Vibe)
+# @date: 2026-12-05
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -225,3 +228,5 @@ __marimo__/
 # --- snake-ai project ---
 results/      # generated experiment output (see README)
 models/       # trained weights (see README)
+.coverage     # coverage.py data file (see CHEATSHEET.md)
+htmlcov/      # coverage.py HTML report (see CHEATSHEET.md)
