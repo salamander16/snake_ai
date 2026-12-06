@@ -31,12 +31,6 @@ Configurable options for experiments:
 - Terrain (walls, obstacles)
 - Board shape (square, rectangle, circle, ...)
 
-## Bots
-
-1. **Hardcoded bot** — hand-coded policy (pathfinding to the apple with safety checks). This is the benchmark the learning methods are measured against.
-2. **RL bot** — reinforcement learning agent (e.g. Q-learning or DQN) trained on the baseline environment.
-3. Possibly more (evolutionary algorithms, imitation learning) for diversity.
-
 ## Research questions
 
 1. **Diversity** — do the different methods converge on one strategy, or does each find its own?

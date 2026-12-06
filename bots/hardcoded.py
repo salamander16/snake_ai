@@ -25,9 +25,10 @@ from __future__ import annotations
 import argparse
 from collections import deque
 
-from env import DOWN, LEFT, RIGHT, UP, SnakeConfig, SnakeEnv, play_episode
+from env import DOWN, LEFT, RIGHT, UP
 
 from .base import Bot
+from .cli import add_env_args, add_run_args, run_bot
 
 DELTAS = {UP: (0, -1), RIGHT: (1, 0), DOWN: (0, 1), LEFT: (-1, 0)}
 
@@ -59,6 +60,43 @@ def bfs_distances(
     return dist
 
 
+def apple_distance_map(
+    apples: list[tuple[int, int]],
+    blocked: set[tuple[int, int]],
+    valid,
+) -> dict[tuple[int, int], int]:
+    """BFS distance from every reachable cell to the nearest apple."""
+    dist: dict[tuple[int, int], int] = {}
+    for apple in apples:
+        for cell, d in bfs_distances(apple, blocked, valid).items():
+            if cell not in dist or d < dist[cell]:
+                dist[cell] = d
+    return dist
+
+
+def is_safe_move(
+    head: tuple[int, int],
+    snake: list[tuple[int, int]],
+    target: tuple[int, int],
+    apples: list[tuple[int, int]],
+    valid,
+) -> bool:
+    """True if moving head -> target leaves the tail reachable (no trap).
+
+    Simulates the move (growing when the target holds an apple) and checks
+    via BFS that the new head can still reach the new tail.
+    """
+    new_snake = [target, *snake]
+    if target not in apples:
+        new_snake.pop()  # tail frees up unless we grow
+    new_body = set(new_snake[:-1])
+    tail = new_snake[-1]
+    w, h = valid.shape[1], valid.shape[0]
+    reach = bfs_distances(new_snake[0], new_body | {tail}, valid)
+    # bfs_distances excludes blocked cells, so check the tail's neighbors:
+    return any(n in reach for n in _neighbors(tail, w, h)) or new_snake[0] == tail
+
+
 class HardcodedBot(Bot):
     """Hand-coded policy. Stateless: acts on the observation dict alone."""
 
@@ -84,11 +122,7 @@ class HardcodedBot(Bot):
         body = set(snake) if may_grow else set(snake[:-1])
 
         # Distance to nearest apple, for tie-breaking / fallback scoring.
-        apple_dist: dict[tuple[int, int], int] = {}
-        for apple in apples:
-            for cell, d in bfs_distances(apple, body, valid).items():
-                if cell not in apple_dist or d < apple_dist[cell]:
-                    apple_dist[cell] = d
+        apple_dist = apple_distance_map(apples, body, valid)
 
         best_action: int | None = None
         best_key: tuple | None = None
@@ -106,20 +140,7 @@ class HardcodedBot(Bot):
                 fallback_action = action  # non-lethal move
 
             # Simulate the move, then check the snake can still reach its tail.
-            new_snake = [nxt, *snake]
-            if nxt in apples:
-                pass  # grows: tail stays
-            else:
-                new_snake.pop()
-            new_body = set(new_snake[:-1])
-            tail = new_snake[-1]
-            reach = bfs_distances(new_snake[0], new_body | {tail}, valid)
-            # note: BFS from head; blocked includes tail so we ask "is tail reachable"
-            # -- bfs_distances excludes blocked cells, so check neighbors of tail instead:
-            safe = any(
-                n in reach for n in _neighbors(tail, w, h)
-            ) or new_snake[0] == tail
-            if not safe:
+            if not is_safe_move(head, snake, nxt, apples, valid):
                 continue
 
             d_apple = apple_dist.get(nxt, 10**9)
@@ -135,52 +156,12 @@ class HardcodedBot(Bot):
         return UP  # doomed anyway; any action is fine
 
 
-def build_env(args: argparse.Namespace) -> SnakeEnv:
-    cfg = SnakeConfig(
-        board_width=args.width,
-        board_height=args.height,
-        board_shape=args.shape,
-        num_apples=args.apples,
-        max_steps=args.max_steps,
-        seed=args.seed,
-    )
-    return SnakeEnv(cfg)
-
-
 def main() -> None:
     p = argparse.ArgumentParser(description="Run the hardcoded Snake bot.")
-    p.add_argument("--visual", action="store_true", help="watch the game live in the terminal")
-    p.add_argument("--delay", type=float, default=0.05, help="seconds between frames when visual")
-    p.add_argument("--episodes", type=int, default=1)
-    p.add_argument("--seed", type=int, default=0)
-    # environment variation knobs
-    p.add_argument("--width", type=int, default=15)
-    p.add_argument("--height", type=int, default=15)
-    p.add_argument("--shape", choices=["square", "rectangle", "circle"], default="square")
-    p.add_argument("--apples", type=int, default=1, help="simultaneous apples")
-    p.add_argument("--max-steps", type=int, default=10_000, help="episode truncation cap (immortal snakes only)")
+    add_run_args(p)
+    add_env_args(p)  # --seed, --width/--height, --shape, --apples, --max-steps
     args = p.parse_args()
-
-    env = build_env(args)
-    bot = HardcodedBot(env)
-
-    results = []
-    for ep in range(args.episodes):
-        r = play_episode(env, bot.act, visual=args.visual, delay=args.delay)
-        results.append(r)
-        if not args.visual or args.episodes > 1:
-            print(
-                f"episode {ep}: score={r['score']:g} apples={r['apples_eaten']} "
-                f"len={r['length']} steps={r['steps']} cause={r['death_cause']}"
-            )
-
-    if args.episodes > 1:
-        n = len(results)
-        print(
-            f"mean score={sum(r['score'] for r in results) / n:.2f} "
-            f"mean apples={sum(r['apples_eaten'] for r in results) / n:.2f} "
-            f"mean steps={sum(r['steps'] for r in results) / n:.1f}"
-        )
+    run_bot(HardcodedBot, args)
 
 
 if __name__ == "__main__":

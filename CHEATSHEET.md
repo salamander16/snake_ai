@@ -4,7 +4,7 @@
 # Snake AI — Cheat Sheet
 
 All commands run from the **repo root** (`snake-ai/`), on branch
-`feature/env-and-hardcoded-bot`. Board legend: `@` head, `o` body,
+`bot/hamiltonaincycle`. Board legend: `@` head, `o` body,
 `*` apple, `#` wall, `.` empty.
 
 ## 1. Setup (once)
@@ -20,8 +20,8 @@ pip install -r requirements.txt                # installs numpy (the only depend
 
 ```bash
 python -m tests.test_env                       # 30 tests: env mechanics + BoardShape (death, growth, seeding, shapes, matrix, ...)
-python -m tests.test_bots                      # 5 tests: Bot framework (subclass, callable, play_episode, reset hook)
-python -m unittest discover -s tests -t .     # all 35 tests in one go
+python -m tests.test_bots                      # 14 tests: Bot framework + Hamiltonian bot (subclass, callable, play_episode, cycle, safety)
+python -m unittest discover -s tests -t .     # all 44 tests in one go
 ```
 
 ### Coverage (dev tool, not in requirements.txt)
@@ -36,11 +36,14 @@ python -m coverage html               # browsable report -> htmlcov/index.html
 
 `--source` defaults to measuring everything imported; passing it limits the report to project code. `.coverage` and `htmlcov/` are gitignored.
 
-## 3. Run the hardcoded bot
+## 3. Run a bot
+
+Every bot module in `bots/` has the same CLI and the same flags, so
+`python -m bots.<name>` works for all of them:
 
 ```bash
 python -m bots.hardcoded                       # 1 episode, headless (fast)
-python -m bots.hardcoded --episodes 5 --seed 1 # 5 episodes, prints mean score
+python -m bots.hamiltonian --episodes 5 --seed 1   # 5 episodes, prints mean score
 python -m bots.hardcoded --help                # list all flags
 ```
 
@@ -48,16 +51,15 @@ python -m bots.hardcoded --help                # list all flags
 
 ```bash
 python -m bots.hardcoded --visual --delay 0.08 # animate in terminal, 0.08s per frame
-python -m bots.hardcoded --visual --delay 0    # visual, as fast as possible
+python -m bots.hamiltonian --visual --delay 0  # visual, as fast as possible
 ```
-
-## 4. Environment variations (combine flags freely)
+## 4. Environment variations (combine flags freely; work for every bot)
 
 ```bash
 python -m bots.hardcoded --visual --apples 3           # 3 apples on the field at once
-python -m bots.hardcoded --visual --shape circle       # circular board (corners are walls)
+python -m bots.hamiltonian --visual --shape circle     # circular board (corners are walls)
 python -m bots.hardcoded --visual --shape rectangle --width 20 --height 10
-python -m bots.hardcoded --episodes 10 --seed 7        # headless batch run
+python -m bots.hamiltonian --episodes 10 --seed 7      # headless batch run
 ```
 
 | Flag | Default | What it does |
@@ -71,21 +73,7 @@ python -m bots.hardcoded --episodes 10 --seed 7        # headless batch run
 | `--apples` | 1 | simultaneous apples on the field |
 | `--max-steps` | 10000 | episode truncation cap (only immortal snakes hit it; filling the board still wins earlier) |
 
-## 5. Use the env / write your own bot (Python API)
-
-```python
-from env import SnakeConfig, SnakeEnv, play_episode
-from bots.base import Bot
-
-class MyBot(Bot):                 # every bot subclasses Bot (see AGENTS.md)
-    name = "my-bot"
-    def act(self, obs: dict) -> int:
-        return 1                     # 0=up, 1=right, 2=down, 3=left
-
-env = SnakeEnv(SnakeConfig(board_shape="circle", num_apples=3, seed=0))
-result = play_episode(env, MyBot(), visual=True, delay=0.05)
-print(result)                    # score, apples_eaten, steps, death_cause, ...
-```
+## 5. Use the env (Python API)
 
 Low-level API:
 
@@ -128,23 +116,8 @@ env = SnakeEnv(SnakeConfig(board_shape="circle", board_width=15, seed=0))
 
 ```bash
 git branch                                # see branches (* = current)
-git checkout feature/env-and-hardcoded-bot
+git checkout bot/hamiltonaincycle
 git checkout main                         # back to the original state
 git status --short                        # what changed
 git log --oneline -3                      # recent commits
-```
-
-## Project layout
-
-```
-snake-ai/
-├── AGENTS.md          # repo rules: @author/@date file headers, OO bots
-├── CHEATSHEET.md      # this file
-├── env/               # SnakeConfig, SnakeEnv, play_episode (visual renderer)
-├── bots/              # base.Bot (abstract), hardcoded.HardcodedBot
-├── tests/             # test_env.py, test_bots.py
-├── docs/PLAN.md       # project plan & research questions
-├── benchmarks/        # benchmark descriptions, top-10 results, plots (branch feature/benchmark-controllers)
-├── results/           # generated, gitignored
-└── models/            # trained weights, gitignored
 ```
