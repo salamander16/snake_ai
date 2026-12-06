@@ -31,7 +31,7 @@ Compare the bots along two axes: *performance* (score, survival length) and *rob
 Based on the results: **how can models be made more robust** against changes in the environment they were not explicitly trained for? (Think: randomized training environments, curriculum learning, generalization measures.)
 
 ## Deliverables
-- A Snake environment with configurable: speed, number of apples, apple growth, terrain, and board shape
+- A Snake environment with configurable: number of apples, apple growth, terrain, and board shape
 - At least two implemented bots (hardcoded + RL), evaluated on the baseline
 - A comparison of the bots across all research questions, with metrics
 - A conclusion on robustness and recommendations for training environment-agnostic models

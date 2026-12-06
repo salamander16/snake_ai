@@ -17,7 +17,7 @@ Watch it play live in the terminal:
     python -m bots.hardcoded --visual --delay 0.08
 
 Try a variation:
-    python -m bots.hardcoded --visual --speed 3 --apples 3 --shape circle
+    python -m bots.hardcoded --visual --apples 3 --shape circle
 """
 
 from __future__ import annotations
@@ -141,7 +141,6 @@ def build_env(args: argparse.Namespace) -> SnakeEnv:
         board_height=args.height,
         board_shape=args.shape,
         num_apples=args.apples,
-        speed=args.speed,
         max_steps=args.max_steps,
         seed=args.seed,
     )
@@ -159,7 +158,6 @@ def main() -> None:
     p.add_argument("--height", type=int, default=15)
     p.add_argument("--shape", choices=["square", "rectangle", "circle"], default="square")
     p.add_argument("--apples", type=int, default=1, help="simultaneous apples")
-    p.add_argument("--speed", type=int, default=1, help="game ticks per step")
     p.add_argument("--max-steps", type=int, default=10_000, help="episode truncation cap (immortal snakes only)")
     args = p.parse_args()
 

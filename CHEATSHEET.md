@@ -19,9 +19,9 @@ pip install -r requirements.txt                # installs numpy (the only depend
 ## 2. Tests
 
 ```bash
-python -m tests.test_env                       # 26 tests: env mechanics + BoardShape (death, growth, speed, shapes, matrix, ...)
+python -m tests.test_env                       # 30 tests: env mechanics + BoardShape (death, growth, seeding, shapes, matrix, ...)
 python -m tests.test_bots                      # 5 tests: Bot framework (subclass, callable, play_episode, reset hook)
-python -m unittest discover -s tests -t .     # all 31 tests in one go
+python -m unittest discover -s tests -t .     # all 35 tests in one go
 ```
 
 ### Coverage (dev tool, not in requirements.txt)
@@ -54,7 +54,6 @@ python -m bots.hardcoded --visual --delay 0    # visual, as fast as possible
 ## 4. Environment variations (combine flags freely)
 
 ```bash
-python -m bots.hardcoded --visual --speed 3            # 3 game ticks per step (bot dies fast -> robustness test)
 python -m bots.hardcoded --visual --apples 3           # 3 apples on the field at once
 python -m bots.hardcoded --visual --shape circle       # circular board (corners are walls)
 python -m bots.hardcoded --visual --shape rectangle --width 20 --height 10
@@ -70,7 +69,6 @@ python -m bots.hardcoded --episodes 10 --seed 7        # headless batch run
 | `--width` / `--height` | 15 / 15 | board size in cells |
 | `--shape` | `square` | `square`, `rectangle`, or `circle` |
 | `--apples` | 1 | simultaneous apples on the field |
-| `--speed` | 1 | game ticks per environment step |
 | `--max-steps` | 10000 | episode truncation cap (only immortal snakes hit it; filling the board still wins earlier) |
 
 ## 5. Use the env / write your own bot (Python API)
@@ -84,7 +82,7 @@ class MyBot(Bot):                 # every bot subclasses Bot (see AGENTS.md)
     def act(self, obs: dict) -> int:
         return 1                     # 0=up, 1=right, 2=down, 3=left
 
-env = SnakeEnv(SnakeConfig(board_shape="circle", num_apples=3, speed=2, seed=0))
+env = SnakeEnv(SnakeConfig(board_shape="circle", num_apples=3, seed=0))
 result = play_episode(env, MyBot(), visual=True, delay=0.05)
 print(result)                    # score, apples_eaten, steps, death_cause, ...
 ```
@@ -92,10 +90,17 @@ print(result)                    # score, apples_eaten, steps, death_cause, ...
 Low-level API:
 
 ```python
-obs = env.reset()
-obs, reward, done, info = env.step(1)   # one env step (advances `speed` ticks)
+obs = env.reset()                       # start an episode
+obs = env.reset(seed=42)                # reseed: reproducible per-episode game
+obs, reward, done, info = env.step(1)   # one env step = one game tick
 frame_str = env.render()                # ASCII frame as a string
 grid = env.grid_observation()           # (3, H, W) numpy array: body / head / apples (for RL)
+
+# anti-cheat benchmark seeding: one master seed -> N different episode seeds
+# (reproducible, but every episode is a different game; give every bot the
+# same list so all bots play identical games):
+seeds = episode_seeds(master_seed=0, count=20)
+result = play_episode(env, bot, seed=seeds[0])
 ```
 
 ### Board shapes (`env.board_shape.BoardShape`)
@@ -139,6 +144,7 @@ snake-ai/
 ├── bots/              # base.Bot (abstract), hardcoded.HardcodedBot
 ├── tests/             # test_env.py, test_bots.py
 ├── docs/PLAN.md       # project plan & research questions
+├── benchmarks/        # benchmark descriptions, top-10 results, plots (branch feature/benchmark-controllers)
 ├── results/           # generated, gitignored
 └── models/            # trained weights, gitignored
 ```

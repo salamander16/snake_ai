@@ -10,7 +10,7 @@ Comparing how different AI methods learn to play Snake, and how well each one su
 This project builds several Snake-playing bots and compares them on two axes:
 
 - **Performance** — how well does the bot play the baseline game? (how many appels before it dies, in what time)
-- **Robustness** — how does the bot behave when the environment changes (speed, apples, terrain, board shape)?
+- **Robustness** — how does the bot behave when the environment changes (apples, terrain, board shape)?
 
 The baseline game is deliberately simple, and every variation used in the experiments is a configuration option, not a code change.
 
