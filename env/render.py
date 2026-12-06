@@ -1,4 +1,4 @@
-# @author: sander schepers (with Mistral Large 4)
+# @author: Sander Schepers (with Vibe)
 # @date: 2026-12-05
 """Optional live visualization for the Snake environment.
 
@@ -25,6 +25,7 @@ def play_episode(
     visual: bool = False,
     delay: float = 0.0,
     clear_screen: bool = True,
+    seed: int | None = None,
 ) -> dict:
     """Run one episode. Returns summary metrics.
 
@@ -32,8 +33,11 @@ def play_episode(
                     sleeping `delay` seconds between frames) so the run can
                     be watched live.
     visual=False -> headless, no output, suitable for batch experiments.
+    seed         -> reseed the env for this episode (see `SnakeEnv.reset`), so
+                    benchmarks can give every episode a different but
+                    reproducible game via `env.episode_seeds`.
     """
-    obs = env.reset()
+    obs = env.reset(seed=seed)
     if hasattr(policy, "reset"):  # Bot instances get their per-episode hook
         policy.reset()
     if visual:

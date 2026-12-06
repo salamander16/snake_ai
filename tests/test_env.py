@@ -6,7 +6,7 @@ import unittest
 
 import numpy as np
 
-from env import DOWN, LEFT, RIGHT, UP, BoardShape, SnakeConfig, SnakeEnv
+from env import DOWN, LEFT, RIGHT, UP, BoardShape, SnakeConfig, SnakeEnv, episode_seeds, play_episode
 
 
 class TestSnakeEnv(unittest.TestCase):
@@ -39,12 +39,12 @@ class TestSnakeEnv(unittest.TestCase):
         self.assertEqual(r, 2.0)
         self.assertEqual(len(env.snake), 5)
 
-    def test_speed_advances_multiple_ticks(self):
-        env = SnakeEnv(SnakeConfig(board_width=15, speed=3, seed=0))
+    def test_step_advances_exactly_one_tick(self):
+        env = SnakeEnv(SnakeConfig(board_width=15, seed=0))
         env.reset()
         x0 = env.snake[0][0]
         env.step(RIGHT)
-        self.assertEqual(env.snake[0][0] - x0, 3)
+        self.assertEqual(env.snake[0][0] - x0, 1)
 
     def test_reverse_action_ignored(self):
         env = SnakeEnv(SnakeConfig(board_width=15, seed=0))
@@ -107,6 +107,38 @@ class TestSnakeEnv(unittest.TestCase):
         b = SnakeEnv(SnakeConfig())
         self.assertEqual(a.config.seed, 0)
         self.assertEqual(a.observe(), b.observe())
+
+    def test_reset_with_seed_is_reproducible(self):
+        a = SnakeEnv(SnakeConfig(seed=0))
+        b = SnakeEnv(SnakeConfig(seed=0))
+        a.reset(seed=123)
+        b.reset(seed=123)
+        self.assertEqual(a.observe(), b.observe())
+        # a different episode seed gives a different game
+        c = SnakeEnv(SnakeConfig(seed=0))
+        c.reset(seed=124)
+        self.assertNotEqual(a.observe()["apples"], c.observe()["apples"])
+
+    def test_episode_seeds_reproducible_and_distinct(self):
+        s1 = episode_seeds(0, 20)
+        self.assertEqual(s1, episode_seeds(0, 20))  # same master -> same sequence
+        self.assertEqual(len(set(s1)), 20)  # every episode gets its own seed
+        self.assertNotEqual(s1, episode_seeds(1, 20))  # different master -> different games
+
+    def test_episode_seeds_give_different_games(self):
+        apples_per_episode = []
+        for s in episode_seeds(0, 5):
+            env = SnakeEnv(SnakeConfig(seed=0))
+            env.reset(seed=s)
+            apples_per_episode.append(tuple(env.apples))
+        self.assertGreater(len(set(apples_per_episode)), 1)
+
+    def test_play_episode_seed_makes_runs_reproducible(self):
+        def run():
+            env = SnakeEnv(SnakeConfig(board_width=5, seed=0))
+            return play_episode(env, lambda obs: 1, seed=7)  # always right
+
+        self.assertEqual(run(), run())
 
 
 class TestBoardShape(unittest.TestCase):

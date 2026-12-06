@@ -3,7 +3,7 @@
 """Configuration for the Snake environment.
 
 Every experiment variation from the README is a config option, not a code
-change: speed, number of apples, apple growth, terrain, board shape.
+change: number of apples, apple growth, terrain, board shape.
 """
 
 from __future__ import annotations
@@ -29,7 +29,6 @@ class SnakeConfig:
         num_apples: how many apples are on the field at the same time.
         apple_growth: how many segments the snake grows per apple; eating an
             apple also scores (and rewards) this many points.
-        speed: game ticks per environment step (1 = baseline).
         max_steps: episode is truncated after this many environment steps.
             Only truly immortal snakes hit this cap; a snake that fills the
             board still completes the game earlier (death_cause="board_full").
@@ -38,8 +37,11 @@ class SnakeConfig:
             when negative).
         obstacles: fixed wall cells (terrain). Cells outside the board shape
             are always walls.
-        seed: random seed for apple placement. Fixed by default (0) so runs
+        seed: master seed for apple placement. Fixed by default (0) so runs
             are reproducible; pass None for nondeterministic placement.
+            Benchmarks derive per-episode seeds from this master seed via
+            `env.episode_seeds(seed, n)` so every episode is a different
+            game while the whole run stays reproducible.
     """
 
     board_width: int = 15
@@ -48,7 +50,6 @@ class SnakeConfig:
     board_shape_matrix: list[list[int]] | None = None  # custom shape; overrides board_shape
     num_apples: int = 1
     apple_growth: int = 1
-    speed: int = 1  # game ticks per env step
     max_steps: int = 10_000  # episode truncation cap (immortal snakes only)
     death_penalty: float = -1.0
     step_penalty: float = 0.0
@@ -68,8 +69,6 @@ class SnakeConfig:
                     f"unknown board_shape: {self.board_shape!r}; "
                     f"expected one of {BoardShape.PREMADE_SHAPES} or set board_shape_matrix"
                 )
-        if self.speed < 1:
-            raise ValueError("speed must be >= 1")
         if self.num_apples < 1:
             raise ValueError("num_apples must be >= 1")
 

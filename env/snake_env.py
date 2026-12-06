@@ -7,8 +7,7 @@ dies on wall or self-collision, 1 step per cycle.
 
 Actions: 0 = up, 1 = right, 2 = down, 3 = left.
 A reverse action (e.g. left while moving right) is ignored: the snake keeps
-its current direction. With speed > 1 the chosen direction is applied for
-`speed` consecutive game ticks inside one env step.
+its current direction. One env step = exactly one game tick.
 """
 
 from __future__ import annotations
@@ -25,6 +24,17 @@ UP, RIGHT, DOWN, LEFT = 0, 1, 2, 3
 ACTIONS = (UP, RIGHT, DOWN, LEFT)
 DELTAS = {UP: (0, -1), RIGHT: (1, 0), DOWN: (0, 1), LEFT: (-1, 0)}
 OPPOSITE = {UP: DOWN, DOWN: UP, LEFT: RIGHT, RIGHT: LEFT}
+
+
+def episode_seeds(master_seed: int, count: int) -> list[int]:
+    """Derive `count` per-episode seeds from one master seed.
+
+    Every episode gets a different seed, so a bot cannot memorize one fixed
+    game, yet the whole sequence is reproducible from `master_seed` alone.
+    Pass the same list to every bot so all bots play identical episodes.
+    """
+    rng = random.Random(master_seed)
+    return [rng.getrandbits(64) for _ in range(count)]
 
 
 class SnakeEnv:
@@ -53,8 +63,15 @@ class SnakeEnv:
                 valid[oy, ox] = False
         self.valid = valid
 
-    def reset(self) -> dict[str, Any]:
-        """Start a new episode. Returns the initial observation."""
+    def reset(self, seed: int | None = None) -> dict[str, Any]:
+        """Start a new episode. Returns the initial observation.
+
+        Pass `seed` to reseed the apple-placement RNG for this episode
+        (reproducible per-episode games, e.g. from `episode_seeds`). With
+        `seed=None` the current RNG state carries over to the next episode.
+        """
+        if seed is not None:
+            self._rng = random.Random(seed)
         cfg = self.config
         # Start in the middle, length 3, moving right.
         cx, cy = cfg.board_width // 2, cfg.board_height // 2
@@ -88,7 +105,7 @@ class SnakeEnv:
     # ------------------------------------------------------------------- core
 
     def step(self, action: int) -> tuple[dict[str, Any], float, bool, dict[str, Any]]:
-        """Advance `speed` game ticks in the chosen direction.
+        """Advance exactly one game tick in the chosen direction.
 
         Returns (observation, reward, done, info).
         """
@@ -99,16 +116,11 @@ class SnakeEnv:
         if action != OPPOSITE[self.direction]:
             self.direction = action
 
-        reward = 0.0
-        info: dict[str, Any] = {"ticks": 0, "ate": 0}
-        for _ in range(self.config.speed):
-            if self.done:
-                break
-            reward += self._tick()
-            info["ticks"] += 1
-
+        prev_eaten = self.apples_eaten
+        reward = self._tick()
         self.steps += 1
         reward += self.config.step_penalty
+        info: dict[str, Any] = {"ate": self.apples_eaten - prev_eaten}
         if self.steps >= self.config.max_steps and not self.done:
             self.done = True
             self.death_cause = "max_steps"
@@ -201,7 +213,7 @@ class SnakeEnv:
             rows.append("".join(row))
         header = (
             f"score={self.score:g} apples_eaten={self.apples_eaten} "
-            f"len={len(self.snake)} step={self.steps} speed={cfg.speed} "
+            f"len={len(self.snake)} step={self.steps} "
             f"shape={cfg.shape_label}"
         )
         lines = [header, *rows]
