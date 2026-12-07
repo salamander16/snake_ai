@@ -1,5 +1,3 @@
-# @author: Sander Schepers (with Vibe)
-# @date: 2026-12-05
 """Snake environment package: configurable game + optional visualization."""
 
 from .board_shape import BoardShape

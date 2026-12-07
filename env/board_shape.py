@@ -1,5 +1,3 @@
-# @author: Sander Schepers (with Vibe)
-# @date: 2026-12-05
 """Board shape utilities for the Snake environment.
 
 A BoardShape decides which cells of a width x height grid are playable

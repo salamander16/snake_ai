@@ -1,5 +1,3 @@
-# @author: Sander Schepers (with Vibe)
-# @date: 2026-12-05
 """Configuration for the Snake environment.
 
 Every experiment variation from the README is a config option, not a code

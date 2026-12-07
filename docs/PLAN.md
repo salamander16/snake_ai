@@ -1,6 +1,3 @@
-<!-- @author: Sander Schepers (with Vibe) -->
-<!-- @date: 2026-12-05 -->
-
 # Snake AI Project
 
 ## Goal

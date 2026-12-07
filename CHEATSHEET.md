@@ -1,6 +1,3 @@
-<!-- @author: Sander Schepers (with Vibe) -->
-<!-- @date: 2026-12-05 -->
-
 # Snake AI — Cheat Sheet
 
 All commands run from the **repo root** (`snake-ai/`), on branch
@@ -21,7 +18,8 @@ pip install -r requirements.txt                # installs numpy (the only depend
 ```bash
 python -m tests.test_env                       # 30 tests: env mechanics + BoardShape (death, growth, seeding, shapes, matrix, ...)
 python -m tests.test_bots                      # 14 tests: Bot framework + Hamiltonian bot (subclass, callable, play_episode, cycle, safety)
-python -m unittest discover -s tests -t .     # all 44 tests in one go
+python -m tests.test_benchmarks                # benchmark metrics + outputs (zero-apple rule, aggregation, top-10, plots, runner)
+python -m unittest discover -s tests -t .     # all tests in one go
 ```
 
 ### Coverage (dev tool, not in requirements.txt)
@@ -112,7 +110,34 @@ env = SnakeEnv(SnakeConfig(board_shape_matrix=[[1,1,1],[1,0,1],[1,1,1]], seed=0)
 env = SnakeEnv(SnakeConfig(board_shape="circle", board_width=15, seed=0))
 ```
 
-## 6. Git workflow
+## 6. Benchmarks (base condition, metrics + outputs)
+
+Runs every bot over identical reproducible episodes (one master seed expanded
+via `env.episode_seeds`) and writes the section-2 outputs of
+`benchmarks/description.md`: top-10 lists `benchmarks/steps_per_apple.md` +
+`benchmarks/apples_before_death.md` and per-episode graphs
+`benchmarks/plots/steps_per_apple.png` + `benchmarks/plots/apples_before_death.png`
+(one line per bot, x = episode 1..N, y = episode metric). Plots need the
+dev-only matplotlib: `pip install -r requirements-dev.txt`.
+
+Bots are auto-discovered: every concrete `Bot` subclass in `bots/`
+(`bots.discover_bots()`) is benchmarked automatically. Adding a bot = adding
+a `Bot` subclass file in `bots/` — no benchmark changes needed.
+
+```bash
+python -m benchmarks.run                        # dev run: 20 episodes per bot, master seed 0
+python -m benchmarks.run --episodes 50          # ranked run: 50 episodes per bot
+python -m benchmarks.run --seed 3 --bots hardcoded hamiltonian
+```
+
+| Flag | Default | What it does |
+| --- | --- | --- |
+| `--episodes` | 20 | episodes per bot (dev 20, ranked 50); base condition is 15x15, 1 apple, max_steps=10000 |
+| `--seed` | 0 | master seed; expanded into per-episode seeds, identical for every bot |
+| `--bots` | all discovered | which bots to run by name (default: every `Bot` subclass found in `bots/`) |
+| `--outdir` | `benchmarks/` | where to write the `.md` top-10 files and `plots/*.png` |
+
+## 7. Git workflow
 
 ```bash
 git branch                                # see branches (* = current)

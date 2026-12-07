@@ -1,5 +1,3 @@
-# @author: Sander Schepers (with Vibe)
-# @date: 2026-12-05
 """Sanity tests for the Snake environment. Run: python -m tests.test_env"""
 
 import unittest
