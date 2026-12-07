@@ -1,6 +1,3 @@
-<!-- @author: Sander Schepers (with Vibe) -->
-<!-- @date: 2026-12-05 -->
-
 # Snake AI 🐍🤖
 
 Comparing how different AI methods learn to play Snake, and how well each one survives when the rules of the game change.

@@ -1,5 +1,3 @@
-# @author: Sander Schepers (with Vibe)
-# @date: 2026-12-05
 """Abstract base class for all Snake bots (object-oriented design).
 
 Every bot subclasses `Bot` and implements `act(obs)`. A `Bot` instance is

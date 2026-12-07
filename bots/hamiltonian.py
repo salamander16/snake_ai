@@ -1,5 +1,3 @@
-# @author: Sander Schepers (with Vibe)
-# @date: 2026-12-06
 """Hamiltonian benchmark bot: pure cycle following — slow but safe.
 
 This bot is the *reference* benchmark: it plays the safest possible game and

@@ -1,5 +1,3 @@
-# @author: Sander Schepers (with Vibe)
-# @date: 2026-12-06
 """Shared CLI helpers for bot runners: env flags, run flags, episode loop.
 
 Used by `bots.hardcoded` and `bots.hamiltonian` so every bot runner accepts

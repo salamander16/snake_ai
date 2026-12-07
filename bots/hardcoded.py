@@ -1,5 +1,3 @@
-# @author: Sander Schepers (with Vibe)
-# @date: 2026-12-05
 """Hardcoded benchmark bot: BFS pathfinding to the apple + safety checks.
 
 Strategy per step:
