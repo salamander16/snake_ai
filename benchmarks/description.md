@@ -1,6 +1,3 @@
-<!-- @author: Sander Schepers (with Vibe) -->
-<!-- @date: 2026-12-06 -->
-
 # Benchmarks — spec
 
 Compare bots (hardcoded bot now, RL models later) on identical games.
@@ -38,16 +35,11 @@ submission rules, allowed tuning) live in `bots/AGENTS.md`, not here.
 | --- | --- | --- | --- | --- | --- |
 | 1 | Steps per apple | `steps / max(apples_eaten, 1)` | lower | `plots/steps_per_apple.png` | `steps_per_apple.md` |
 | 2 | Apples before death | `apples_eaten` at episode end | higher | `plots/apples_before_death.png` | `apples_before_death.md` |
-| 3 | Survival | `steps_lived` | higher | `plots/survival_steps.png` | `survival_steps.md` |
 
 - **Zero-apple rule**: `max(apples_eaten, 1)` in the denominator; a
   0-apple episode scores its full length (worst) in benchmark 1. No
   episode is ever excluded or NaN.
-- **Aggregation**: report mean, standard deviation, episode count. Rank by
-  mean. Ties: means within one pooled standard error are listed as ties.
-  Benchmark 2 additionally reports the median (heavy tails).
-- **Top-10 tables**: columns = bot, raw mean, std, episodes, ratio score vs
-  the Hamiltonian reference. Ranked by raw mean.
+- **Aggregation**: report mean, standard deviation, episode count. 
 - **Graphs**: one PNG per benchmark, one line per bot, x = episode number
   (1..N), y = that episode's metric.
 
